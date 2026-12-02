@@ -1,0 +1,30 @@
+# Git e metadados
+.git
+.gitignore
+.freebuff
+
+# Back-end (Maven)
+codigo/Back/target
+**/target
+
+# Front-end (Node/Vite) — não é usado na imagem do back-end
+codigo/Front/node_modules
+codigo/Front/dist
+codigo/Front/.vite
+**/node_modules
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+codigo/Front/.env
+
+# Documentação e imagens
+docs
+*.md
+
+# IDE / SO / logs
+.idea
+.vscode
+.DS_Store
+*.log
