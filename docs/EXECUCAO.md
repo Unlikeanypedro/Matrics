@@ -4,7 +4,7 @@
 
 ## Pré-requisitos
 
-- Java 17+ (o projeto compila com `release 17`; testado com JDK 25)
+- Java 17+ (o `pom.xml` define `java.version=17`; funciona também em JDKs mais novos, como o JDK 25 pedido na disciplina)
 - Maven 3.9+
 - Node.js 20+ e npm
 - Docker (para subir o MongoDB local) **ou** uma connection string do MongoDB Atlas
@@ -33,19 +33,26 @@ export MONGODB_URI="mongodb+srv://usuario:senha@cluster.mongodb.net/sistema_matr
 
 ```bash
 cd codigo/Back
-mvn spring-boot:run
+./mvnw spring-boot:run       # ou: mvn spring-boot:run
 ```
 
 ou gere o jar:
 
 ```bash
 cd codigo/Back
-mvn -DskipTests package
+./mvnw -DskipTests package
 java -jar target/sistema-matriculas-0.0.1-SNAPSHOT.jar
 ```
 
 API em `http://localhost:8080`. Na primeira execução o `DataSeeder` popula o banco
 (apenas se ainda não houver usuários).
+
+Para conferir que a API e o MongoDB estão no ar:
+
+```bash
+curl http://localhost:8080/api/status
+# { "api": "online", "mongodb": "online" }
+```
 
 Variáveis opcionais:
 
@@ -54,7 +61,7 @@ Variáveis opcionais:
 | `MONGODB_URI` | `mongodb://localhost:27017/sistema_matriculas` |
 | `JWT_SECRET` | `secret-key-matriculas-sistema-2026` |
 | `JWT_EXPIRATION` | `86400000` (24h, em ms) |
-| `CORS_ORIGINS` | `http://localhost:5173` |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` |
 
 ## 3. Frontend
 
@@ -64,7 +71,11 @@ npm install
 npm run dev
 ```
 
-Aplicação em `http://localhost:5173`. Para apontar para outra API, crie
+Aplicação em `http://localhost:5173`. Para subir back-end e front-end juntos (usa o `mvnw`
+do back-end), rode `npm run dev:all` (`npm run dev:all:windows` no Windows). Outros scripts:
+`npm run build`, `npm run preview` e `npm run lint`.
+
+Para apontar para outra API, crie
 `codigo/Front/.env` com:
 
 ```bash
@@ -117,5 +128,7 @@ docker exec matriculas-mongo mongo sistema_matriculas --eval 'db.dropDatabase()'
 
 ## Referências
 
+- README principal: [`../README.md`](../README.md)
 - Contrato da API: [`API.md`](./API.md)
 - Diagramas UML: [`Class_Diagram.md`](./Class_Diagram.md), [`Use_Case_Diagram.md`](./Use_Case_Diagram.md), [`Sequence_Diagram.md`](./Sequence_Diagram.md)
+- Enunciado: [`DIAW_-_LABORATÓRIO_03_-_Sistema_de_Matrículas.pdf`](./DIAW_-_LABORAT%C3%93RIO_03_-_Sistema_de_Matr%C3%ADculas.pdf)

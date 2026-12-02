@@ -13,6 +13,23 @@
 - Listas retornam arrays JSON puros. Objetos retornam o objeto puro.
 - IDs são `String` (ObjectId do Mongo serializado).
 
+## Erros
+
+Todas as exceções passam pelo `GlobalExceptionHandler` e retornam o mesmo formato:
+
+```json
+{ "mensagem": "Dados inválidos", "status": 400, "timestamp": "2026-12-02T16:00:00Z" }
+```
+
+| Status | Quando ocorre |
+| --- | --- |
+| `400` | Validação de campos, JSON malformado, parâmetro com tipo inválido ou regra de negócio violada (ex.: 5ª obrigatória, disciplina lotada) |
+| `401` | Sem token, token inválido/expirado ou credenciais incorretas |
+| `403` | Perfil sem permissão para a rota (`@PreAuthorize`) |
+| `404` | Recurso não encontrado (`RecursoNaoEncontradoException`) |
+| `409` | Registro duplicado (e-mail já cadastrado) |
+| `500` | Erro inesperado no servidor |
+
 ## Enums
 
 - `TipoUsuario`: `ADMIN | PROFESSOR | SECRETARIA | ALUNO`
@@ -34,7 +51,10 @@ Resposta 200:
 ```json
 {
   "token": "eyJ...",
-  "usuario": { "id": "...", "nome": "Ana Souza", "email": "aluno@pucminas.br", "tipo": "ALUNO", "alunoId": "..." }
+  "usuario": {
+    "id": "...", "nome": "Ana Souza", "email": "aluno@pucminas.br", "tipo": "ALUNO",
+    "alunoId": "...", "professorId": null
+  }
 }
 ```
 
@@ -52,7 +72,7 @@ Retorna o usuário autenticado (mesmo objeto `usuario`).
 
 ## 2. Alunos (`/api/alunos`)
 
-- `GET /api/alunos` → `[Aluno]` (SECRETARIA/ADMIN)
+- `GET /api/alunos?nome=` → `[Aluno]` (SECRETARIA/ADMIN; filtro `nome` opcional)
 - `GET /api/alunos/{id}` → `Aluno`
 - `GET /api/alunos/me` → `Aluno` do usuário logado (ALUNO)
 - `POST /api/alunos` (SECRETARIA/ADMIN)
@@ -65,8 +85,9 @@ Retorna o usuário autenticado (mesmo objeto `usuario`).
 Objeto `Aluno`:
 ```json
 {
-  "id": "...", "nome": "...", "email": "...", "matricula": "2026001",
-  "cursoId": "...", "cursoNome": "Engenharia de Software", "ativo": true
+  "id": "...", "usuarioId": "...", "nome": "...", "email": "...",
+  "matricula": "2026001", "cursoId": "...", "cursoNome": "Engenharia de Software",
+  "ativo": true
 }
 ```
 
@@ -85,7 +106,7 @@ Objeto `Aluno`:
 
 Objeto `Professor`:
 ```json
-{ "id": "...", "nome": "...", "email": "...", "totalDisciplinas": 2 }
+{ "id": "...", "usuarioId": "...", "nome": "...", "email": "...", "totalDisciplinas": 2 }
 ```
 
 ---
@@ -213,8 +234,8 @@ Objeto `Notificacao`:
 ```json
 {
   "id": "...", "alunoId": "...", "alunoNome": "...", "periodoId": "...",
-  "valor": 480.0, "status": "PENDENTE", "descricao": "Cobrança 2026/2",
-  "dataGeracao": "2026-12-02T16:00:00Z"
+  "periodoNome": "2026/2", "valor": 480.0, "status": "PENDENTE",
+  "descricao": "Cobrança 2026/2", "dataGeracao": "2026-12-02T16:00:00Z"
 }
 ```
 
@@ -254,6 +275,9 @@ Objeto `Notificacao`:
 | Professor | `professor@pucminas.br` | `123456` |
 | Aluno | `aluno@pucminas.br` | `123456` |
 | Admin | `admin@pucminas.br` | `123456` |
+| Alunos extras | `aluno2@pucminas.br` … `aluno6@pucminas.br` | `123456` |
 
-Seed inclui: 1 curso, 6 disciplinas (4 obrigatórias + 2 optativas) no período
-`2026/2` (ABERTO), alguns alunos e matrículas de exemplo para os relatórios.
+O `DataSeeder` só popula o banco quando ainda não existe nenhum usuário. Ele cria 1 curso,
+o período `2026/2` (ABERTO), 6 disciplinas (4 obrigatórias + 2 optativas) e 6 alunos: o
+`aluno@pucminas.br` começa **sem matrículas** (para testar o fluxo) e os 5 extras já vêm
+matriculados nas obrigatórias, populando dashboard e relatórios.
