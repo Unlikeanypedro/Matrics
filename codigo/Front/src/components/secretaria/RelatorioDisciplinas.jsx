@@ -83,6 +83,7 @@ export default function RelatorioDisciplinas({ dados = [], carregando = false })
       <Table
         colunas={colunas}
         dados={dados}
+        chaveLinha={(d) => d.disciplinaId ?? d.codigo}
         carregando={carregando}
         mensagemVazia="Nenhuma disciplina para relatar."
       />

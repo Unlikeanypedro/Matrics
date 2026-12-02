@@ -50,6 +50,7 @@ export default function RelatorioMatriculas({ dados = [], carregando = false, pe
       <Table
         colunas={colunas}
         dados={dados}
+        chaveLinha={(m, indice) => `${m.periodo}|${m.aluno}|${m.disciplina}|${m.tipo}|${indice}`}
         carregando={carregando}
         mensagemVazia="Nenhuma matrícula encontrada para o filtro."
       />

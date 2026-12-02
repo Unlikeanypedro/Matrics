@@ -141,6 +141,7 @@ export default function RelatoriosPage() {
         <Table
           colunas={colunasCarga}
           dados={dadosCarga}
+          chaveLinha={(r) => r.alunoId ?? r.aluno}
           mensagemVazia="Nenhum dado de carga horária disponível."
         />
       )}
