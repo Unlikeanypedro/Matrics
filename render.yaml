@@ -1,0 +1,34 @@
+# ==========================================================================
+# Blueprint do Render (opcional).
+#
+# Use quando quiser criar o serviço a partir do repositório:
+#   Render Dashboard > New > Blueprint > selecione este repositório.
+#
+# As variáveis marcadas com `sync: false` NÃO ficam no Git: o Render pede os
+# valores no momento de criar o serviço. JWT_SECRET é gerada automaticamente.
+#
+# Se o serviço já existe, isso não é aplicado retroativamente — configure as
+# variáveis em Render > seu serviço > Environment.
+# ==========================================================================
+
+services:
+  - type: web
+    name: sistema-matriculas-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/status
+    envVars:
+      # Connection string do MongoDB Atlas, ex.:
+      # mongodb+srv://usuario:senha@cluster0.xxxxx.mongodb.net/sistema_matriculas?retryWrites=true&w=majority
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: 86400000
+      # URL pública do front-end (Vercel/Netlify), sem barra no final.
+      - key: CORS_ORIGINS
+        sync: false

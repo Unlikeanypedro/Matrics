@@ -230,7 +230,7 @@ Sem Docker, use o Atlas e exporte `MONGODB_URI` antes de subir o back-end.
 | `JWT_SECRET` | `secret-key-matriculas-sistema-2026` | Chave usada para assinar os tokens (troque em produção) |
 | `JWT_EXPIRATION` | `86400000` | Validade do token em ms (24 h) |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origens liberadas no CORS |
-| `PORT` | `8080` (definida em `application.yml`) | Porta HTTP da API |
+| `PORT` | `8080` | Porta HTTP da API (`application.yml` usa `${PORT:8080}`; o Render injeta esse valor) |
 
 **2. Front-end (React + Vite)** — apenas quando a API não está em `http://localhost:8080`:
 
@@ -295,8 +295,52 @@ O seed cria 1 curso, o período `2026/2` aberto, 6 disciplinas (4 obrigatórias 
 
 ## ☁️ Deploy
 
-- **Back-end:** o [`codigo/Back/Dockerfile`](./codigo/Back/Dockerfile) faz build multi-stage (Maven 3.9 + JDK 17 → JRE 17) e expõe a porta `8080`; pronto para plataformas de container (ex.: Render). Configure `MONGODB_URI`, `JWT_SECRET` e `CORS_ORIGINS` no ambiente do serviço.
-- **Front-end:** build estático (`npm run build` → `dist/`), publicável em Vercel/Netlify. Defina `VITE_API_URL` apontando para a URL pública do back-end e libere essa origem em `CORS_ORIGINS`.
+> ⚠️ **O `.env` não vai para o deploy.** Ele é local e está no `.gitignore`; o
+> Render constrói a imagem a partir do Git e **não lê** esse arquivo. As
+> variáveis do back-end precisam ser cadastradas em **Render → seu serviço →
+> Environment**.
+
+### Back-end (Render + MongoDB Atlas)
+
+1. **Crie o banco no [MongoDB Atlas](https://www.mongodb.com/atlas):**
+    - cluster gratuito **M0** e um banco chamado `sistema_matriculas`;
+    - em **Database Access**, crie um usuário com senha;
+    - em **Network Access**, libere `0.0.0.0/0` (o Render usa IPs de saída dinâmicos);
+    - em **Connect → Drivers**, copie a connection string `mongodb+srv://...`.
+    - Se a senha tiver `@`, `#`, `:` ou `/`, use a versão **URL-encoded**.
+
+2. **No Render**, crie um **Web Service** do tipo **Docker** apontando para este
+   repositório e use **Dockerfile Path = `./Dockerfile`** (o da raiz). O
+   `codigo/Back/Dockerfile` é só para build local e não trata a variável `PORT`.
+
+3. **Environment** — cadastre:
+
+   | Variável | Valor |
+   | --- | --- |
+   | `MONGODB_URI` | `mongodb+srv://usuario:senha@cluster0.xxxxx.mongodb.net/sistema_matriculas?retryWrites=true&w=majority` |
+   | `JWT_SECRET` | chave longa e aleatória |
+   | `CORS_ORIGINS` | URL do front, ex.: `https://seu-projeto.vercel.app` (sem `/` no final) |
+   | `JWT_EXPIRATION` | opcional — padrão `86400000` (24 h) |
+
+   Salve as alterações: o Render reinicia o serviço automaticamente.
+
+4. **Confira** `https://SEU-SERVICO.onrender.com/api/status`. A resposta esperada é
+   `{"api":"online","mongodb":"online"}`.
+
+> Se o log mostrar `Connection refused` em `localhost:27017`, a `MONGODB_URI` não
+> chegou ao serviço — é exatamente o valor padrão do `application.yml`.
+
+**Alternativa (Blueprint):** o [`render.yaml`](./render.yaml) declara o serviço e
+as variáveis. Em **New → Blueprint**, selecione o repositório e informe
+`MONGODB_URI` e `CORS_ORIGINS` quando solicitado. Serviços já criados não são
+alterados retroativamente pelo arquivo.
+
+### Front-end (Vercel/Netlify)
+
+- Build: `npm run build` na pasta `codigo/Front` (saída em `dist/`).
+- Variável `VITE_API_URL` = URL pública do back-end, **sem barra no final**.
+- O Vite embute essa variável no bundle: ao alterá-la, refaça o deploy.
+- Depois de publicar o front, atualize `CORS_ORIGINS` no Render com a URL final.
 
 ---
 

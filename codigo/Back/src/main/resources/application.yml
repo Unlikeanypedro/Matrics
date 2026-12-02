@@ -1,5 +1,6 @@
 server:
-  port: 8080
+  # Render (e outros PaaS) injetam a porta em PORT; localmente o padrão é 8080.
+  port: ${PORT:8080}
 spring:
   application:
     name: sistema-matriculas

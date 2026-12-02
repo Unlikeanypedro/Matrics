@@ -129,12 +129,17 @@ assinado com `HmacSHA256`.
 
 ## 🐳 Deploy
 
-O `Dockerfile` faz build multi-stage (Maven 3.9 + JDK 17 → JRE 17) e expõe a porta `8080`:
+O `Dockerfile` da raiz faz build multi-stage (Maven 3.9 + JDK 17 → JRE 17) e respeita a
+variável `PORT` (o Render injeta esse valor; localmente o padrão é `8080`):
 
 ```bash
 docker build -t sistema-matriculas .
 docker run -p 8080:8080 -e MONGODB_URI="mongodb+srv://..." -e JWT_SECRET="..." sistema-matriculas
 ```
+
+> Em plataformas como o Render, cadastre `MONGODB_URI`, `JWT_SECRET` e `CORS_ORIGINS`
+> no painel do serviço. O `.env` é local, está no `.gitignore` e **não** acompanha o
+> deploy. Passo a passo completo no [README da raiz](../../README.md#-deploy).
 
 ## 🧪 Testes
 
