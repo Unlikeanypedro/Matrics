@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: Back
+
+# ==========================================================================
+# SERVIDOR
+# O front-end (React + Vite) chama esta porta: http://localhost:8080
+# ==========================================================================
+server:
+  port: 8080
+
+# ==========================================================================
+# MONGODB
+# ==========================================================================
+data:
+  mongodb:
+    uri: mongodb://localhost:27017/sistema_matriculas
+
+# ==========================================================================
+# CORS (quem pode chamar esta API pelo navegador)
+# ==========================================================================
+cors:
+  allowed-origins: http://localhost:5173,http://localhost:3000
+
+# ==========================================================================
+# JWT
+# ==========================================================================
+jwt:
+  secret: secret-key-matriculas-sistema
+  expiration: 86400000
+
+# ==========================================================================
+# MONGODB ATLAS (opcional - para produção)
+# ==========================================================================
+# app:
+#   mongodb:
+#     connection-string: mongodb+srv://usuario:senha@cluster0.xxxxx.mongodb.net/sistema_matriculas
+#     database: sistema_matriculas
+
+# ==========================================================================
+# PERÍODO DE MATRÍCULA
+# ==========================================================================
+# definirPeriodoInicial: false
+
+server:
+  servlet:
+    context-path: /api
