@@ -1,0 +1,24 @@
+export * from "./httpClient";
+export * from "./authService";
+export * from "./alunoService";
+export * from "./professorService";
+export * from "./cursoService";
+export * from "./disciplinaService";
+export * from "./matriculaService";
+export * from "./periodoService";
+export * from "./relatorioService";
+export * from "./dashboardService";
+export * from "./notificacaoService";
+export * from "./statusService";
+
+export { default as authService } from "./authService";
+export { default as alunoService } from "./alunoService";
+export { default as professorService } from "./professorService";
+export { default as cursoService } from "./cursoService";
+export { default as disciplinaService } from "./disciplinaService";
+export { default as matriculaService } from "./matriculaService";
+export { default as periodoService } from "./periodoService";
+export { default as relatorioService } from "./relatorioService";
+export { default as dashboardService } from "./dashboardService";
+export { default as notificacaoService } from "./notificacaoService";
+export { default as statusService } from "./statusService";

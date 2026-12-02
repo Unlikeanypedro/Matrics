@@ -1,43 +1,45 @@
 import { requisicao } from "./httpClient";
-
-/**
- * Chamadas para o AlunoController do Spring Boot.
- *
- * | Função            | Método | Endpoint              |
- * | ----------------- | ------ | --------------------- |
- * | listarAlunos      | GET    | /api/alunos?nome=...  |
- * | buscarAlunoPorId  | GET    | /api/alunos/{id}      |
- * | criarAluno        | POST   | /api/alunos           |
- * | atualizarAluno    | PUT    | /api/alunos/{id}      |
- * | excluirAluno      | DELETE | /api/alunos/{id}      |
- */
+import { montarAlunoRequest, normalizarAluno } from "../dto/usuarioDTO";
+import { montarFiltroSimples } from "../dto/requestDTO";
 
 const CAMINHO = "/api/alunos";
 
-/** Lista todos os alunos. Com "nome", filtra pelos que contêm o texto. */
-export function listarAlunos(nome = "") {
-  const filtro = nome.trim() ? `?nome=${encodeURIComponent(nome.trim())}` : "";
-  return requisicao(`${CAMINHO}${filtro}`);
+export async function listarAlunos(nome = "") {
+  const query = montarFiltroSimples({ nome });
+  const resposta = await requisicao(`${CAMINHO}${query}`);
+  return (resposta ?? []).map(normalizarAluno);
 }
 
-export function buscarAlunoPorId(id) {
-  return requisicao(`${CAMINHO}/${id}`);
+export async function buscarAlunoPorId(id) {
+  return normalizarAluno(await requisicao(`${CAMINHO}/${id}`));
 }
 
-export function criarAluno(aluno) {
-  return requisicao(CAMINHO, {
-    method: "POST",
-    body: JSON.stringify(aluno),
-  });
+export async function buscarMeuAluno() {
+  return normalizarAluno(await requisicao(`${CAMINHO}/me`));
 }
 
-export function atualizarAluno(id, aluno) {
-  return requisicao(`${CAMINHO}/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(aluno),
-  });
+export async function criarAluno(dados) {
+  return normalizarAluno(
+    await requisicao(CAMINHO, { method: "POST", body: montarAlunoRequest(dados) }),
+  );
 }
 
-export function excluirAluno(id) {
-  return requisicao(`${CAMINHO}/${id}`, { method: "DELETE" });
+export async function atualizarAluno(id, dados) {
+  return normalizarAluno(
+    await requisicao(`${CAMINHO}/${id}`, { method: "PUT", body: montarAlunoRequest(dados) }),
+  );
 }
+
+export async function excluirAluno(id) {
+  await requisicao(`${CAMINHO}/${id}`, { method: "DELETE" });
+}
+
+const alunoService = {
+  listarAlunos,
+  buscarAlunoPorId,
+  buscarMeuAluno,
+  criarAluno,
+  atualizarAluno,
+  excluirAluno,
+};
+export default alunoService;

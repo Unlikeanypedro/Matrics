@@ -1,43 +1,137 @@
 import API_CONFIG from "../config/apiConfig";
 
+const TOKEN_KEY = "matrics.token";
+const USUARIO_KEY = "matrics.usuario";
+
+/** Erro de API com status HTTP e corpo original. */
+export class ApiError extends Error {
+  constructor(mensagem, status, corpo) {
+    super(mensagem);
+    this.name = "ApiError";
+    this.status = status;
+    this.corpo = corpo;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Token                                                              */
+/* ------------------------------------------------------------------ */
+
+export function getToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* localStorage indisponível */
+  }
+}
+
+export function clearToken() {
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USUARIO_KEY);
+  } catch {
+    /* localStorage indisponível */
+  }
+}
+
+export function getUsuarioSalvo() {
+  try {
+    const bruto = localStorage.getItem(USUARIO_KEY);
+    return bruto ? JSON.parse(bruto) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setUsuarioSalvo(usuario) {
+  try {
+    if (usuario) localStorage.setItem(USUARIO_KEY, JSON.stringify(usuario));
+    else localStorage.removeItem(USUARIO_KEY);
+  } catch {
+    /* localStorage indisponível */
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Requisição                                                         */
+/* ------------------------------------------------------------------ */
+
 /**
- * Faz uma requisição HTTP para o back-end e devolve o JSON da resposta.
+ * Faz uma requisição à API.
  *
- * Centraliza o tratamento de erro em um só lugar:
- * - Back-end desligado / URL errada / CORS bloqueado → fetch lança TypeError
- * - Back-end respondeu com erro (400, 404, 503...) → lemos o campo "mensagem"
- *   que o GlobalExceptionHandler do Spring Boot devolve
- *
- * @param {string} caminho Caminho da API, ex.: "/api/alunos"
- * @param {RequestInit} opcoes Método, corpo etc. (mesmas opções do fetch)
+ * @param {string} caminho Ex.: "/api/alunos"
+ * @param {object} opcoes
+ * @param {string} [opcoes.method="GET"]
+ * @param {any} [opcoes.body] Objeto (serializado) ou string
+ * @param {boolean} [opcoes.auth=true] Envia o token Bearer
+ * @param {object} [opcoes.headers]
  */
 export async function requisicao(caminho, opcoes = {}) {
+  const { method = "GET", body, auth = true, headers = {}, ...resto } = opcoes;
   const url = `${API_CONFIG.BASE_URL}${caminho}`;
 
-  // Só enviamos Content-Type quando existe corpo (POST / PUT)
-  const headers = opcoes.body ? { "Content-Type": "application/json" } : {};
+  const cabecalhos = { Accept: "application/json", ...headers };
+  if (body !== undefined && body !== null) {
+    cabecalhos["Content-Type"] = "application/json";
+  }
+
+  if (auth) {
+    const token = getToken();
+    if (token) cabecalhos.Authorization = `Bearer ${token}`;
+  }
 
   let resposta;
-
   try {
-    resposta = await fetch(url, { ...opcoes, headers });
+    resposta = await fetch(url, {
+      method,
+      headers: cabecalhos,
+      body:
+        body === undefined || body === null
+          ? undefined
+          : typeof body === "string"
+            ? body
+            : JSON.stringify(body),
+      ...resto,
+    });
   } catch {
-    throw new Error(
-      `Não foi possível falar com o back-end em ${API_CONFIG.BASE_URL}. ` +
-        "Confira se o Spring Boot está rodando e se o CORS libera este endereço.",
+    throw new ApiError(
+      `Não foi possível falar com o servidor em ${API_CONFIG.BASE_URL}. ` +
+        "Confira se o back-end está em execução.",
+      0,
+      null,
     );
   }
 
-  // 204 No Content (ex.: DELETE) não tem corpo
-  if (resposta.status === 204) {
-    return null;
+  if (resposta.status === 204) return null;
+
+  const texto = await resposta.text().catch(() => "");
+  let corpo = null;
+  if (texto) {
+    try {
+      corpo = JSON.parse(texto);
+    } catch {
+      corpo = texto;
+    }
   }
 
-  const corpo = await resposta.json().catch(() => null);
-
   if (!resposta.ok) {
-    throw new Error(corpo?.mensagem || `O back-end respondeu com erro ${resposta.status}.`);
+    const mensagem =
+      (corpo && typeof corpo === "object" && (corpo.mensagem || corpo.message || corpo.error)) ||
+      (typeof corpo === "string" && corpo) ||
+      `O servidor respondeu com erro ${resposta.status}.`;
+    throw new ApiError(mensagem, resposta.status, corpo);
   }
 
   return corpo;
 }
+
+export default requisicao;

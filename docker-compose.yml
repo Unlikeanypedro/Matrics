@@ -1,0 +1,15 @@
+# Sobe o MongoDB local usado pelo backend em desenvolvimento.
+#   docker compose up -d
+# O backend usa por padrão: mongodb://localhost:27017/sistema_matriculas
+services:
+  mongo:
+    image: mongo:4.4
+    container_name: matriculas-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - matriculas-mongo-data:/data/db
+
+volumes:
+  matriculas-mongo-data:

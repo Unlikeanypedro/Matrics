@@ -1,11 +1,20 @@
 # Maven (Backend Java)
+target/
+codigo/Back/target/
 Back/target/
+codigo/Back/.mvn/wrapper/maven-wrapper.jar
 Back/.mvn/wrapper/maven-wrapper.jar
 
 # Node.js (Frontend Vite)
+node_modules/
+codigo/Front/node_modules/
 Front/node_modules/
+dist/
+codigo/Front/dist/
 Front/dist/
+codigo/Front/build/
 Front/build/
+codigo/Front/.vite/
 Front/.vite/
 
 # IDEs
