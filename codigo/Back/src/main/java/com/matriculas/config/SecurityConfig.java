@@ -34,7 +34,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**", "/api/status", "/error").permitAll()
-                        .anyRequest().authenticated())
+                        // Só a API exige login. O front (index.html, assets e as
+                        // rotas da SPA) é público: sem isso, abrir "/" devolvia
+                        // 401 e os arquivos de /assets também eram bloqueados.
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().permitAll())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> {
                             response.setStatus(401);

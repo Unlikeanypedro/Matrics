@@ -1,5 +1,5 @@
 # ==========================================================================
-# Sistema de Matrículas — imagem do back-end (Spring Boot)
+# Sistema de Matrículas — imagem única (front-end + back-end)
 #
 # O contexto de build é a RAIZ do repositório (o Render usa a raiz por padrão):
 #
@@ -10,11 +10,28 @@
 #     -e CORS_ORIGINS="https://seu-front.vercel.app" \
 #     sistema-matriculas
 #
-# O front-end (Vite/React) é estático: publique o `codigo/Front/dist` em
-# Vercel/Netlify e aponte `VITE_API_URL` para a URL gerada pelo Render.
+# A imagem compila o React/Vite e copia o `dist` para dentro do jar do Spring
+# Boot. Assim a mesma URL serve a interface (/) e a API (/api/*). Se preferir
+# publicar o front separadamente (Vercel/Netlify), use `codigo/Back/Dockerfile`.
 # ==========================================================================
 
-# ------------------------------- BUILD ------------------------------------
+# --------------------------- FRONT-END (build) ----------------------------
+FROM node:22-alpine AS front
+
+WORKDIR /front
+
+# package-lock garante build reprodutível
+COPY codigo/Front/package.json codigo/Front/package-lock.json ./
+RUN npm ci
+
+COPY codigo/Front/ ./
+
+# Build "same-origin": as chamadas viram /api/... no próprio domínio.
+# (process.env tem prioridade sobre codigo/Front/.env, que nem é copiado)
+ENV VITE_API_URL=/
+RUN npm run build
+
+# ------------------------------ BACK-END ---------------------------------
 FROM maven:3.9-eclipse-temurin-17 AS build
 
 WORKDIR /app
@@ -23,8 +40,9 @@ WORKDIR /app
 COPY codigo/Back/pom.xml ./
 RUN mvn -q -B dependency:go-offline
 
-# Copia o código-fonte e gera o .jar (sem rodar testes)
+# Copia o código-fonte e o front já compilado
 COPY codigo/Back/src ./src
+COPY --from=front /front/dist ./src/main/resources/static
 RUN mvn -q -B clean package -DskipTests
 
 # ------------------------------ EXECUÇÃO ----------------------------------
