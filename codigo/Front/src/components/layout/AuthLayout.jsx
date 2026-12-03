@@ -4,8 +4,10 @@ import GhostFibers from "../auth/GhostFibers";
 /**
  * Layout das telas públicas (login, cadastro e recuperação).
  *
- * Propriedade `comFundoAnimado`: quando true (login), renderiza o fundo
- * animado "ghost fibers" atrás do conteúdo. Não altera nenhuma funcionalidade.
+ * Quando `comFundoAnimado` é true (login), renderiza o fundo animado
+ * "Ghost Fibers" atrás de todo o conteúdo e o card entra com efeito vidro.
+ *
+ * Não altera nenhuma funcionalidade — apenas a aparência.
  */
 export default function AuthLayout({
   children,
@@ -16,7 +18,12 @@ export default function AuthLayout({
   return (
     <div className="auth-page">
       {comFundoAnimado && (
-        <GhostFibers secondaryColor="10b981" glowColor="10b981" className="auth-fundo-fibras" />
+        <GhostFibers
+          secondaryColor="10b981"
+          glowColor="10b981"
+          density={0.9}
+          className="auth-fundo-fibras"
+        />
       )}
 
       <aside className="auth-marca">
@@ -28,9 +35,9 @@ export default function AuthLayout({
             Gerencie matrículas, disciplinas, notas e relatórios acadêmicos em um só lugar.
           </p>
           <ul className="auth-lista">
-            <li>✓ Matrícula em até 4 obrigatórias e 2 optativas</li>
-            <li>✓ Acompanhamento de vagas em tempo real</li>
-            <li>✓ Lançamento de notas por disciplina</li>
+            <li>Matrícula em até 4 obrigatórias e 2 optativas</li>
+            <li>Acompanhamento de vagas em tempo real</li>
+            <li>Lançamento de notas por disciplina</li>
           </ul>
         </div>
         <span className="auth-marca-rodape">Matrics · Gestão acadêmica de matrículas</span>

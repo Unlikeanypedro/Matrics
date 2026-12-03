@@ -1,12 +1,15 @@
 /**
  * GhostFibers — fundo animado estilo "fibras fantasmas".
  *
- * Canvas leve que desenha linhas orgânicas flutuando suavemente, com brilho.
- * Usado apenas na página de login. Não interfere em nenhuma funcionalidade.
+ * Canvas leve que desenha fibras orgânicas flutuando suavemente com brilho,
+ * inspirado em https://reactbits.dev/backgrounds/ghost-fibers
+ *
+ * Usado apenas na tela de login. Não interfere em nenhuma funcionalidade.
  *
  * Props:
- *  - secondaryColor: cor secundária em hex (ex.: "10b981")
- *  - glowColor: cor do brilho em hex (ex.: "10b981")
+ *  - secondaryColor: cor das fibras em hex (padrão: "10b981")
+ *  - glowColor: cor do brilho em hex (padrão: "10b981")
+ *  - density: quantidade relativa de fibras (padrão: 1)
  *  - className: classes adicionais
  */
 import { useEffect, useRef } from "react";
@@ -14,6 +17,7 @@ import { useEffect, useRef } from "react";
 export default function GhostFibers({
   secondaryColor = "10b981",
   glowColor = "10b981",
+  density = 1,
   className = "",
 }) {
   const canvasRef = useRef(null);
@@ -22,7 +26,7 @@ export default function GhostFibers({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false });
     let width, height;
     let fibers = [];
     let animationId;
@@ -35,17 +39,21 @@ export default function GhostFibers({
             g: parseInt(resultado[2], 16),
             b: parseInt(resultado[3], 16),
           }
-        : { r: 16, g: 185, b: 129 }; // padrão verde-água
+        : { r: 16, g: 185, b: 129 }; // verde ghost fibers padrão
     };
 
-    const corSecundaria = hexParaRgb(secondaryColor);
+    const corFibra = hexParaRgb(secondaryColor);
     const corBrilho = hexParaRgb(glowColor);
 
+    const dpr = window.devicePixelRatio || 1;
+
     function redimensionar() {
-      width = canvas.parentElement?.clientWidth || window.innerWidth;
-      height = canvas.parentElement?.clientHeight || window.innerHeight;
+      const ret = canvas.parentElement?.getBoundingClientRect();
+      width = (ret?.width || window.innerWidth) * dpr;
+      height = (ret?.height || window.innerHeight) * dpr;
       canvas.width = width;
       canvas.height = height;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     class Fibra {
@@ -54,35 +62,37 @@ export default function GhostFibers({
       }
 
       reset() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-        this.vx = (Math.random() - 0.5) * 0.35;
-        this.vy = (Math.random() - 0.5) * 0.35;
+        this.x = Math.random() * (width / dpr);
+        this.y = Math.random() * (height / dpr);
+        this.vx = (Math.random() - 0.5) * 0.4 * density;
+        this.vy = (Math.random() - 0.5) * 0.4 * density;
         this.angulo = Math.random() * Math.PI * 2;
-        this.velocidadeAngular = (Math.random() - 0.5) * 0.02;
-        this.comprimento = 40 + Math.random() * 120;
-        this.largura = 0.4 + Math.random() * 1.6;
-        this.opacidade = 0.15 + Math.random() * 0.35;
+        this.velocidadeAngular = (Math.random() - 0.5) * 0.025;
+        this.comprimento = 50 + Math.random() * 140;
+        this.largura = 0.5 + Math.random() * 2;
+        this.opacidade = 0.1 + Math.random() * 0.35;
         this.direcaoOpacidade = Math.random() > 0.5 ? 1 : -1;
-        this.velocidadeOpacidade = 0.001 + Math.random() * 0.002;
+        this.velocidadeOpacidade = 0.0015 + Math.random() * 0.0025;
+        this.deslocamento = Math.random() * Math.PI * 2;
       }
 
-      atualizar() {
+      atualizar(tempo) {
+        // Movimento linear suave com leve oscilação
         this.x += this.vx;
-        this.y += this.vy;
+        this.y += this.vy + Math.sin(tempo * 0.001 + this.deslocamento) * 0.15;
         this.angulo += this.velocidadeAngular;
 
         // Rebola nas bordas
-        if (this.x < -100 || this.x > width + 100) this.vx *= -1;
-        if (this.y < -100 || this.y > height + 100) this.vy *= -1;
+        if (this.x < -150 || this.x > (width / dpr) + 150) this.vx *= -1;
+        if (this.y < -150 || this.y > (height / dpr) + 150) this.vy *= -1;
 
         // Pulsar opacidade
         this.opacidade += this.direcaoOpacidade * this.velocidadeOpacidade;
-        if (this.opacidade <= 0.1) {
-          this.opacidade = 0.1;
+        if (this.opacidade <= 0.08) {
+          this.opacidade = 0.08;
           this.direcaoOpacidade = 1;
-        } else if (this.opacidade >= 0.45) {
-          this.opacidade = 0.45;
+        } else if (this.opacidade >= 0.5) {
+          this.opacidade = 0.5;
           this.direcaoOpacidade = -1;
         }
       }
@@ -91,15 +101,13 @@ export default function GhostFibers({
         const fimX = this.x + Math.cos(this.angulo) * this.comprimento;
         const fimY = this.y + Math.sin(this.angulo) * this.comprimento;
 
-        const gradiente = ctx.createLinearGradient(
-          this.x,
-          this.y,
-          fimX,
-          fimY
-        );
-        const corTexto = `rgba(${corSecundaria.r}, ${corSecundaria.g}, ${corSecundaria.b}`;
+        // Gradiente linear ao longo da fibra
+        const gradiente = ctx.createLinearGradient(this.x, this.y, fimX, fimY);
+        const corTexto = `rgba(${corFibra.r}, ${corFibra.g}, ${corFibra.b}`;
         gradiente.addColorStop(0, `${corTexto}, 0)`);
+        gradiente.addColorStop(0.45, `${corTexto}, ${this.opacidade * 0.6})`);
         gradiente.addColorStop(0.5, `${corTexto}, ${this.opacidade})`);
+        gradiente.addColorStop(0.55, `${corTexto}, ${this.opacidade * 0.6})`);
         gradiente.addColorStop(1, `${corTexto}, 0)`);
 
         ctx.beginPath();
@@ -108,40 +116,44 @@ export default function GhostFibers({
         ctx.strokeStyle = gradiente;
         ctx.lineWidth = this.largura;
         ctx.lineCap = "round";
-        ctx.globalAlpha = 1;
         ctx.stroke();
 
         // Brilho pontual no centro da fibra
         const meioX = (this.x + fimX) / 2;
         const meioY = (this.y + fimY) / 2;
-        const brilho = ctx.createRadialGradient(meioX, meioY, 0, meioX, meioY, 6);
+        const brilho = ctx.createRadialGradient(meioX, meioY, 0, meioX, meioY, 8);
         const corBrilhoTexto = `rgba(${corBrilho.r}, ${corBrilho.g}, ${corBrilho.b}`;
-        brilho.addColorStop(0, `${corBrilhoTexto}, ${this.opacidade * 1.5})`);
+        brilho.addColorStop(0, `${corBrilhoTexto}, ${this.opacidade * 1.8})`);
         brilho.addColorStop(1, `${corBrilhoTexto}, 0)`);
         ctx.fillStyle = brilho;
         ctx.beginPath();
-        ctx.arc(meioX, meioY, 5, 0, Math.PI * 2);
+        ctx.arc(meioX, meioY, 6, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     function criarFibras() {
-      const quantidade = Math.floor((width * height) / 120000);
+      const area = (width / dpr) * (height / dpr);
+      const quantidade = Math.max(18, Math.floor((area / 150000) * density * 1.5));
       fibers = [];
-      for (let i = 0; i < Math.max(12, quantidade); i++) {
+      for (let i = 0; i < quantidade; i++) {
         fibers.push(new Fibra());
       }
     }
 
-    function animar() {
-      ctx.clearRect(0, 0, width, height);
+    let tempoInicial = performance.now();
 
-      // Fundo escuro suave para as fibras se destacarem
-      ctx.fillStyle = "rgba(6, 10, 24, 0.35)";
-      ctx.fillRect(0, 0, width, height);
+    function animar() {
+      const agora = performance.now();
+      const delta = agora - tempoInicial;
+      tempoInicial = agora;
+
+      // Limpa com um fundo escuro translúcido para criar efeito de rastro suave
+      ctx.fillStyle = "rgba(5, 7, 6, 0.3)";
+      ctx.fillRect(0, 0, width / dpr, height / dpr);
 
       fibers.forEach((fibra) => {
-        fibra.atualizar();
+        fibra.atualizar(delta);
         fibra.desenhar();
       });
 
@@ -160,7 +172,7 @@ export default function GhostFibers({
       window.removeEventListener("resize", redimensionar);
       window.removeEventListener("resize", criarFibras);
     };
-  }, [secondaryColor, glowColor]);
+  }, [secondaryColor, glowColor, density]);
 
   return (
     <canvas
