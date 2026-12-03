@@ -24,9 +24,9 @@ export default function Sidebar({ aberto = false, onFechar }) {
       {aberto && <div className="sidebar-overlay" onClick={onFechar} aria-hidden="true" />}
       <aside className={cn("sidebar", aberto && "sidebar-aberta")}>
         <div className="sidebar-marca">
-          <img src="/pucminas-logo.png" alt="PUC Minas" className="sidebar-logo" />
+          <img src="/matrics-logo.svg" alt="Matrics" className="sidebar-logo" />
           <div className="sidebar-marca-texto">
-            <strong>PUC Minas</strong>
+            <strong>Matrics</strong>
             <span>Sistema de Matrículas</span>
           </div>
           <button type="button" className="sidebar-fechar" onClick={onFechar} aria-label="Fechar menu">
@@ -52,9 +52,6 @@ export default function Sidebar({ aberto = false, onFechar }) {
               className={({ isActive }) => cn("sidebar-link", isActive && "ativo")}
               onClick={onFechar}
             >
-              <span className="sidebar-icone" aria-hidden="true">
-                {item.icone}
-              </span>
               <span>{item.label}</span>
             </NavLink>
           ))}
@@ -62,12 +59,9 @@ export default function Sidebar({ aberto = false, onFechar }) {
 
         <div className="sidebar-rodape">
           <button type="button" className="sidebar-link sidebar-sair" onClick={handleLogout} disabled={sair}>
-            <span className="sidebar-icone" aria-hidden="true">
-              ⏻
-            </span>
             <span>Sair</span>
           </button>
-          <span className="sidebar-versao">DIAW · Laboratório 03</span>
+          <span className="sidebar-versao">Matrics · Sistema de Matrículas</span>
         </div>
       </aside>
     </>

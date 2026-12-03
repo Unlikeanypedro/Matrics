@@ -84,7 +84,7 @@ export default function RegisterForm() {
         label="E-mail"
         name="email"
         type="email"
-        placeholder="seu.email@pucminas.br"
+        placeholder="seu.email@exemplo.com"
         autoComplete="email"
         value={campos.email}
         onChange={alterar}

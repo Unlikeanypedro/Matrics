@@ -14,8 +14,8 @@ import LoadingSpinner from "../../components/shared/LoadingSpinner";
 import { cn, extrairMensagemErro } from "../../utils/helpers";
 
 const ABAS = [
-  { id: "disciplinas", label: "Disciplinas", icone: "📖" },
-  { id: "matriculas", label: "Matrículas", icone: "📋" },
+  { id: "disciplinas", label: "Disciplinas", icone: "" },
+  { id: "matriculas", label: "Matrículas", icone: "" },
   { id: "carga", label: "Carga horária", icone: "⏱️" },
 ];
 

@@ -73,7 +73,6 @@ export default function MinhasDisciplinasPage() {
 
       {filtradas.length === 0 ? (
         <div className="estado-vazio estado-vazio-card">
-          <span aria-hidden="true">📖</span>
           <h3>Nenhuma disciplina encontrada</h3>
           <p>Você ainda não possui disciplinas vinculadas neste período.</p>
         </div>

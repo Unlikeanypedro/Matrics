@@ -105,26 +105,26 @@ export const TOM_STATUS = {
 /** Menu lateral de cada perfil. */
 export const MENUS = {
   ALUNO: [
-    { rota: "/aluno", label: "Início", icone: "🏠" },
-    { rota: "/aluno/matricula", label: "Nova matrícula", icone: "📝" },
-    { rota: "/aluno/minhas-matriculas", label: "Minhas matrículas", icone: "📚" },
-    { rota: "/aluno/historico", label: "Histórico", icone: "🎓" },
-    { rota: "/aluno/perfil", label: "Meu perfil", icone: "👤" },
+    { rota: "/aluno", label: "Início" },
+    { rota: "/aluno/matricula", label: "Nova matrícula" },
+    { rota: "/aluno/minhas-matriculas", label: "Minhas matrículas" },
+    { rota: "/aluno/historico", label: "Histórico" },
+    { rota: "/aluno/perfil", label: "Meu perfil" },
   ],
   PROFESSOR: [
-    { rota: "/professor", label: "Início", icone: "🏠" },
-    { rota: "/professor/disciplinas", label: "Minhas disciplinas", icone: "📖" },
-    { rota: "/professor/perfil", label: "Meu perfil", icone: "👤" },
+    { rota: "/professor", label: "Início" },
+    { rota: "/professor/disciplinas", label: "Minhas disciplinas" },
+    { rota: "/professor/perfil", label: "Meu perfil" },
   ],
   SECRETARIA: [
-    { rota: "/secretaria", label: "Início", icone: "🏠" },
-    { rota: "/secretaria/alunos", label: "Alunos", icone: "🎓" },
-    { rota: "/secretaria/professores", label: "Professores", icone: "👨‍🏫" },
-    { rota: "/secretaria/cursos", label: "Cursos", icone: "🏫" },
-    { rota: "/secretaria/disciplinas", label: "Disciplinas", icone: "📖" },
-    { rota: "/secretaria/periodos", label: "Períodos", icone: "📅" },
-    { rota: "/secretaria/relatorios", label: "Relatórios", icone: "📊" },
-    { rota: "/secretaria/perfil", label: "Meu perfil", icone: "👤" },
+    { rota: "/secretaria", label: "Início" },
+    { rota: "/secretaria/alunos", label: "Alunos" },
+    { rota: "/secretaria/professores", label: "Professores" },
+    { rota: "/secretaria/cursos", label: "Cursos" },
+    { rota: "/secretaria/disciplinas", label: "Disciplinas" },
+    { rota: "/secretaria/periodos", label: "Períodos" },
+    { rota: "/secretaria/relatorios", label: "Relatórios" },
+    { rota: "/secretaria/perfil", label: "Meu perfil" },
   ],
 };
 

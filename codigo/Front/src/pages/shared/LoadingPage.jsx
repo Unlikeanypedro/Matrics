@@ -4,7 +4,7 @@ import LoadingSpinner from "../../components/shared/LoadingSpinner";
 export default function LoadingPage({ mensagem = "Carregando..." }) {
   return (
     <div className="pagina-carregamento">
-      <img src="/pucminas-logo.png" alt="PUC Minas" className="pagina-carregamento-logo" />
+      <img src="/matrics-logo.svg" alt="Matrics" className="pagina-carregamento-logo" />
       <LoadingSpinner label={mensagem} telaCheia />
     </div>
   );

@@ -58,7 +58,7 @@ export default function ProfessorDashboardPage() {
     <div className="pagina">
       <section className="boas-vindas">
         <div>
-          <h2>Olá, professor(a) {usuario?.nome?.split(" ")[0] || ""}! 👋</h2>
+          <h2>Olá, professor(a) {usuario?.nome?.split(" ")[0] || ""}.</h2>
           <p>Acompanhe suas disciplinas e lance notas dos alunos.</p>
         </div>
         <Link to="/professor/disciplinas" className="btn btn-primary">Minhas disciplinas</Link>
@@ -73,28 +73,24 @@ export default function ProfessorDashboardPage() {
 
       <div className="grid-dashboard">
         <div className="metrica-card">
-          <span className="metrica-icone">📖</span>
           <div>
             <span className="metrica-valor">{disciplinas.length}</span>
             <span className="metrica-label">Minhas disciplinas</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">✅</span>
           <div>
             <span className="metrica-valor">{ativas}</span>
             <span className="metrica-label">Disciplinas ativas</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">👨‍🎓</span>
           <div>
             <span className="metrica-valor">{totalAlunos}</span>
             <span className="metrica-label">Alunos matriculados</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">📊</span>
           <div>
             <span className="metrica-valor">{dashboard?.matriculasConfirmadas ?? 0}</span>
             <span className="metrica-label">Matrículas confirmadas (geral)</span>
@@ -113,8 +109,8 @@ export default function ProfessorDashboardPage() {
               Consulte a lista de alunos de cada disciplina para lançar ou atualizar notas.
             </p>
             <div className="atalhos">
-              <Link to="/professor/disciplinas" className="atalho">📖 Disciplinas</Link>
-              <Link to="/professor/perfil" className="atalho">👤 Meu perfil</Link>
+              <Link to="/professor/disciplinas" className="atalho">Disciplinas</Link>
+              <Link to="/professor/perfil" className="atalho">Meu perfil</Link>
             </div>
           </div>
         </section>
@@ -127,7 +123,6 @@ export default function ProfessorDashboardPage() {
           <div className="card-corpo">
             {disciplinas.length === 0 ? (
               <div className="estado-vazio">
-                <span aria-hidden="true">📖</span>
                 <p>Nenhuma disciplina vinculada.</p>
               </div>
             ) : (

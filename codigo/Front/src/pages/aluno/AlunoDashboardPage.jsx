@@ -58,7 +58,7 @@ export default function AlunoDashboardPage() {
     <div className="pagina">
       <section className="boas-vindas">
         <div>
-          <h2>Olá, {usuario?.nome?.split(" ")[0] || "aluno"}! 👋</h2>
+          <h2>Olá, {usuario?.nome?.split(" ")[0] || "aluno"}.</h2>
           <p>Acompanhe seu período, matrículas e histórico acadêmico.</p>
         </div>
         <Link to="/aluno/matricula" className="btn btn-primary">Nova matrícula</Link>
@@ -68,28 +68,24 @@ export default function AlunoDashboardPage() {
 
       <div className="grid-dashboard">
         <div className="metrica-card">
-          <span className="metrica-icone">📚</span>
           <div>
             <span className="metrica-valor">{matriculas.length}</span>
             <span className="metrica-label">Matrículas realizadas</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">✅</span>
           <div>
             <span className="metrica-valor">{confirmadas.length}</span>
             <span className="metrica-label">Matrículas confirmadas</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">📖</span>
           <div>
             <span className="metrica-valor">{dados?.disciplinasAtivas ?? 0}</span>
             <span className="metrica-label">Disciplinas ativas</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">🏫</span>
           <div>
             <span className="metrica-valor">{dados?.totalCursos ?? 0}</span>
             <span className="metrica-label">Cursos ofertados</span>
@@ -114,9 +110,9 @@ export default function AlunoDashboardPage() {
               <p className="texto-suave">Nenhum período de matrícula está aberto no momento.</p>
             )}
             <div className="atalhos">
-              <Link to="/aluno/minhas-matriculas" className="atalho">📋 Minhas matrículas</Link>
-              <Link to="/aluno/historico" className="atalho">🎓 Histórico</Link>
-              <Link to="/aluno/perfil" className="atalho">👤 Meu perfil</Link>
+              <Link to="/aluno/minhas-matriculas" className="atalho">Minhas matrículas</Link>
+              <Link to="/aluno/historico" className="atalho">Histórico</Link>
+              <Link to="/aluno/perfil" className="atalho">Meu perfil</Link>
             </div>
           </div>
         </section>
@@ -129,7 +125,6 @@ export default function AlunoDashboardPage() {
           <div className="card-corpo">
             {recentes.length === 0 ? (
               <div className="estado-vazio">
-                <span aria-hidden="true">📝</span>
                 <p>Você ainda não fez matrículas.</p>
               </div>
             ) : (

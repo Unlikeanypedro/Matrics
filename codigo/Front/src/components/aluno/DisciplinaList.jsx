@@ -12,7 +12,6 @@ export default function DisciplinaList({
   if (disciplinas.length === 0) {
     return (
       <div className="estado-vazio">
-        <span aria-hidden="true">📭</span>
         <p>Nenhuma disciplina disponível neste período.</p>
       </div>
     );

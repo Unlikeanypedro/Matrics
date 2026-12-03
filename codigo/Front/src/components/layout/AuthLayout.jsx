@@ -6,9 +6,9 @@ export default function AuthLayout({ children, titulo, subtitulo }) {
     <div className="auth-page">
       <aside className="auth-marca">
         <div className="auth-marca-conteudo">
-          <img src="/pucminas-logo.png" alt="PUC Minas" className="auth-logo" />
-          <span className="auth-tag">DIAW · Laboratório 03</span>
-          <h1>Sistema de Matrículas</h1>
+          <img src="/matrics-logo.svg" alt="Matrics" className="auth-logo" />
+          <span className="auth-tag">Sistema de Matrículas</span>
+          <h1>Matrics</h1>
           <p>
             Gerencie matrículas, disciplinas, notas e relatórios acadêmicos em um só lugar.
           </p>
@@ -18,7 +18,7 @@ export default function AuthLayout({ children, titulo, subtitulo }) {
             <li>✓ Lançamento de notas por disciplina</li>
           </ul>
         </div>
-        <span className="auth-marca-rodape">Pontifícia Universidade Católica de Minas Gerais</span>
+        <span className="auth-marca-rodape">Matrics · Gestão acadêmica de matrículas</span>
       </aside>
 
       <main className="auth-conteudo">
@@ -32,7 +32,7 @@ export default function AuthLayout({ children, titulo, subtitulo }) {
           </div>
           {children}
         </div>
-        <p className="auth-rodape">© {new Date().getFullYear()} PUC Minas · Sistema de Matrículas</p>
+        <p className="auth-rodape">© {new Date().getFullYear()} Matrics · Sistema de Matrículas</p>
       </main>
     </div>
   );

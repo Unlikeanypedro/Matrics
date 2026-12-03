@@ -42,7 +42,7 @@ export default function SecretariaDashboardPage() {
     <div className="pagina">
       <section className="boas-vindas">
         <div>
-          <h2>Olá, {usuario?.nome?.split(" ")[0] || "secretaria"}! 👋</h2>
+          <h2>Olá, {usuario?.nome?.split(" ")[0] || "secretaria"}! </h2>
           <p>Gerencie alunos, cursos, disciplinas, períodos e relatórios.</p>
         </div>
         {periodo?.status === "ABERTO" ? (
@@ -56,56 +56,48 @@ export default function SecretariaDashboardPage() {
 
       <div className="grid-dashboard">
         <div className="metrica-card">
-          <span className="metrica-icone">🎓</span>
           <div>
             <span className="metrica-valor">{dados?.totalAlunos ?? 0}</span>
             <span className="metrica-label">Alunos</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">👨‍🏫</span>
           <div>
             <span className="metrica-valor">{dados?.totalProfessores ?? 0}</span>
             <span className="metrica-label">Professores</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">🏫</span>
           <div>
             <span className="metrica-valor">{dados?.totalCursos ?? 0}</span>
             <span className="metrica-label">Cursos</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">📖</span>
           <div>
             <span className="metrica-valor">{dados?.totalDisciplinas ?? 0}</span>
             <span className="metrica-label">Disciplinas</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">✅</span>
           <div>
             <span className="metrica-valor">{dados?.disciplinasAtivas ?? 0}</span>
             <span className="metrica-label">Disciplinas ativas</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">✖️</span>
           <div>
             <span className="metrica-valor">{dados?.disciplinasCanceladas ?? 0}</span>
             <span className="metrica-label">Disciplinas canceladas</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">📋</span>
           <div>
             <span className="metrica-valor">{dados?.totalMatriculas ?? 0}</span>
             <span className="metrica-label">Matrículas</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">📊</span>
           <div>
             <span className="metrica-valor">{dados?.matriculasConfirmadas ?? 0}</span>
             <span className="metrica-label">Confirmadas</span>
@@ -125,8 +117,8 @@ export default function SecretariaDashboardPage() {
               canceladas e as notificações de cobrança são geradas.
             </p>
             <div className="atalhos">
-              <Link to="/secretaria/periodos" className="atalho">📅 Gerenciar períodos</Link>
-              <Link to="/secretaria/relatorios" className="atalho">📊 Relatórios</Link>
+              <Link to="/secretaria/periodos" className="atalho"> Gerenciar períodos</Link>
+              <Link to="/secretaria/relatorios" className="atalho">Relatórios</Link>
             </div>
           </div>
         </section>
@@ -137,12 +129,12 @@ export default function SecretariaDashboardPage() {
           </div>
           <div className="card-corpo">
             <div className="atalhos atalhos-grade">
-              <Link to="/secretaria/alunos" className="atalho">🎓 Alunos</Link>
-              <Link to="/secretaria/professores" className="atalho">👨‍🏫 Professores</Link>
-              <Link to="/secretaria/cursos" className="atalho">🏫 Cursos</Link>
-              <Link to="/secretaria/disciplinas" className="atalho">📖 Disciplinas</Link>
-              <Link to="/secretaria/relatorios" className="atalho">📊 Relatórios</Link>
-              <Link to="/secretaria/perfil" className="atalho">👤 Meu perfil</Link>
+              <Link to="/secretaria/alunos" className="atalho">Alunos</Link>
+              <Link to="/secretaria/professores" className="atalho">Professores</Link>
+              <Link to="/secretaria/cursos" className="atalho">Cursos</Link>
+              <Link to="/secretaria/disciplinas" className="atalho">Disciplinas</Link>
+              <Link to="/secretaria/relatorios" className="atalho">Relatórios</Link>
+              <Link to="/secretaria/perfil" className="atalho">Meu perfil</Link>
             </div>
           </div>
         </section>

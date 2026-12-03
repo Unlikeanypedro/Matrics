@@ -84,7 +84,6 @@ export default function MinhasMatriculasPage() {
 
       {matriculas.length === 0 && !erro ? (
         <div className="estado-vazio estado-vazio-card">
-          <span aria-hidden="true">📚</span>
           <h3>Nenhuma matrícula encontrada</h3>
           <p>Você ainda não realizou matrículas em nenhum período.</p>
         </div>

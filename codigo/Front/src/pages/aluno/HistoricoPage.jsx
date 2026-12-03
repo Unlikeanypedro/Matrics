@@ -66,21 +66,18 @@ export default function HistoricoPage() {
 
       <div className="grid-dashboard grid-dashboard-3">
         <div className="metrica-card">
-          <span className="metrica-icone">📚</span>
           <div>
             <span className="metrica-valor">{matriculas.length}</span>
             <span className="metrica-label">Disciplinas no histórico</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">📊</span>
           <div>
             <span className="metrica-valor">{formatarNota(media)}</span>
             <span className="metrica-label">Média geral</span>
           </div>
         </div>
         <div className="metrica-card">
-          <span className="metrica-icone">✅</span>
           <div>
             <span className="metrica-valor">{aprovadas}</span>
             <span className="metrica-label">Aprovações (nota ≥ 6)</span>
