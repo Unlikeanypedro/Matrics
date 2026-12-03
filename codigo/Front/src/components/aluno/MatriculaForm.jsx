@@ -41,6 +41,15 @@ export default function MatriculaForm({ disciplinas = [], matriculas = [], onCon
       return;
     }
 
+    const pendentes = (disciplina.prerequisitos ?? []).filter((p) => !p.cumprido);
+    if (pendentes.length > 0) {
+      setErro(
+        `Você ainda não cursou: ${pendentes.map((p) => p.nome).join(", ")}. ` +
+          "Essa disciplina só pode ser cursada depois das matérias obrigatórias.",
+      );
+      return;
+    }
+
     const limite = disciplina.obrigatoria ? restanteObrigatorias : restanteOptativas;
     const quantidade = disciplina.obrigatoria
       ? obrigatoriasSelecionadas.length

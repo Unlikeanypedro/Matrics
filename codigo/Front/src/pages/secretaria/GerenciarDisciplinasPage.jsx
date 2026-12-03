@@ -159,6 +159,7 @@ export default function GerenciarDisciplinasPage() {
           cursos={cursos}
           professores={professores}
           periodos={periodos}
+          disciplinas={disciplinas}
           onSalvar={salvar}
           onCancelar={() => setModalAberto(false)}
         />

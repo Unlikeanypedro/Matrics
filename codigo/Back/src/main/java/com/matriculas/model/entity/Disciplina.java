@@ -3,6 +3,9 @@ package com.matriculas.model.entity;
 import com.matriculas.model.types.StatusDisciplina;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Document(collection = "disciplinas")
 public class Disciplina extends BaseEntity {
 
@@ -15,6 +18,7 @@ public class Disciplina extends BaseEntity {
     private String periodoId;
     private Boolean obrigatoria = true;
     private StatusDisciplina status = StatusDisciplina.ATIVA;
+    private List<String> prerequisitoIds = new ArrayList<>();
 
     public Disciplina() {
     }
@@ -89,5 +93,13 @@ public class Disciplina extends BaseEntity {
 
     public void setStatus(StatusDisciplina status) {
         this.status = status;
+    }
+
+    public List<String> getPrerequisitoIds() {
+        return prerequisitoIds;
+    }
+
+    public void setPrerequisitoIds(List<String> prerequisitoIds) {
+        this.prerequisitoIds = prerequisitoIds;
     }
 }

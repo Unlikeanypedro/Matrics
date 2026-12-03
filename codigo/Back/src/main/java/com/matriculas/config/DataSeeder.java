@@ -94,12 +94,16 @@ public class DataSeeder implements CommandLineRunner {
         extras.add(criarAluno("Eduarda Rocha", "aluno5@pucminas.br", "2026005", curso.getId()));
         extras.add(criarAluno("Felipe Santos", "aluno6@pucminas.br", "2026006", curso.getId()));
 
-        List<Disciplina> obrigatorias = List.of(
-                criarDisciplina("Algoritmos", "ES001", 4, true, curso.getId(), professor.getId(), periodo.getId()),
-                criarDisciplina("Programação Web", "ES002", 4, true, curso.getId(), professor.getId(), periodo.getId()),
-                criarDisciplina("Banco de Dados", "ES003", 4, true, curso.getId(), professor.getId(), periodo.getId()),
-                criarDisciplina("Engenharia de Software", "ES004", 4, true, curso.getId(), professor.getId(), periodo.getId())
-        );
+        Disciplina algoritmos = criarDisciplina("Algoritmos", "ES001", 4, true, curso.getId(), professor.getId(), periodo.getId());
+        Disciplina programacaoWeb = criarDisciplina("Programação Web", "ES002", 4, true, curso.getId(), professor.getId(), periodo.getId());
+        Disciplina bancoDeDados = criarDisciplina("Banco de Dados", "ES003", 4, true, curso.getId(), professor.getId(), periodo.getId());
+        Disciplina engenhariaSoftware = criarDisciplina("Engenharia de Software", "ES004", 4, true, curso.getId(), professor.getId(), periodo.getId());
+
+        // Exemplo de pré-requisito: só é possível cursar Programação Web quem já cursou Algoritmos.
+        programacaoWeb.setPrerequisitoIds(new ArrayList<>(List.of(algoritmos.getId())));
+        programacaoWeb = disciplinaRepository.save(programacaoWeb);
+
+        List<Disciplina> obrigatorias = List.of(algoritmos, programacaoWeb, bancoDeDados, engenhariaSoftware);
 
         criarDisciplina("Inteligência Artificial", "ES005", 4, false, curso.getId(), professor.getId(), periodo.getId());
         criarDisciplina("Mobile", "ES006", 4, false, curso.getId(), professor.getId(), periodo.getId());

@@ -5,6 +5,7 @@ import com.matriculas.exception.RegraNegocioException;
 import com.matriculas.exception.RequisicaoInvalidaException;
 import com.matriculas.model.dto.AlunoDTO;
 import com.matriculas.model.dto.DisciplinaDTO;
+import com.matriculas.model.dto.PrerequisitoDTO;
 import com.matriculas.model.entity.Aluno;
 import com.matriculas.model.entity.Curso;
 import com.matriculas.model.entity.Disciplina;
@@ -21,8 +22,11 @@ import com.matriculas.repository.ProfessorRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -98,8 +102,65 @@ public class DisciplinaService {
                 .filter(d -> d.getStatus() == StatusDisciplina.ATIVA)
                 .filter(d -> !matriculadas.contains(d.getId()))
                 .filter(d -> vagasDisponiveis(d) > 0)
-                .map(this::toDTO)
+                .map(d -> comPrerequisitos(d, alunoId, periodoId))
                 .toList();
+    }
+
+    /**
+     * Avalia os pré-requisitos de uma disciplina para um aluno: cada item informa
+     * se o aluno já cursou (matrícula confirmada em outro período) a disciplina exigida.
+     */
+    public List<PrerequisitoDTO> avaliarPrerequisitos(Disciplina disciplina, String alunoId, String periodoId) {
+        List<String> prerequisitoIds = disciplina.getPrerequisitoIds();
+        if (prerequisitoIds == null || prerequisitoIds.isEmpty()) {
+            return List.of();
+        }
+
+        Set<String> cursadas = new HashSet<>();
+        if (alunoId != null && !alunoId.isBlank()) {
+            matriculaRepository.findByAlunoIdAndStatus(alunoId, StatusMatricula.CONFIRMADA).stream()
+                    .filter(m -> m.getPeriodoId() == null || periodoId == null
+                            || !periodoId.equals(m.getPeriodoId()))
+                    .map(Matricula::getDisciplinaId)
+                    .forEach(cursadas::add);
+        }
+
+        return prerequisitoIds.stream()
+                .map(disciplinaRepository::findById)
+                .flatMap(Optional::stream)
+                .map(d -> new PrerequisitoDTO(d.getId(), d.getCodigo(), d.getNome(),
+                        cursadas.contains(d.getId())))
+                .toList();
+    }
+
+    private DisciplinaDTO comPrerequisitos(Disciplina disciplina, String alunoId, String periodoId) {
+        DisciplinaDTO dto = toDTO(disciplina);
+        dto.setPrerequisitos(avaliarPrerequisitos(disciplina, alunoId, periodoId));
+        return dto;
+    }
+
+    private List<PrerequisitoDTO> prerequisitosDe(List<String> prerequisitoIds) {
+        return prerequisitoIds.stream()
+                .map(disciplinaRepository::findById)
+                .flatMap(Optional::stream)
+                .map(d -> new PrerequisitoDTO(d.getId(), d.getCodigo(), d.getNome()))
+                .toList();
+    }
+
+    private List<String> normalizarPrerequisitos(DisciplinaDTO dto, String disciplinaId) {
+        List<String> ids = dto.getPrerequisitoIds().stream()
+                .filter(id -> id != null && !id.isBlank())
+                .distinct()
+                .toList();
+        for (String id : ids) {
+            if (id.equals(disciplinaId)) {
+                throw new RegraNegocioException("Uma disciplina não pode ser pré-requisito de si mesma");
+            }
+            if (!disciplinaRepository.existsById(id)) {
+                throw new RecursoNaoEncontradoException("Pré-requisito não encontrado");
+            }
+        }
+        return new ArrayList<>(ids);
     }
 
     public DisciplinaDTO criar(DisciplinaDTO dto) {
@@ -124,6 +185,9 @@ public class DisciplinaService {
         disciplina.setPeriodoId(dto.getPeriodoId());
         disciplina.setObrigatoria(dto.getObrigatoria() == null ? Boolean.TRUE : dto.getObrigatoria());
         disciplina.setStatus(dto.getStatus() == null ? StatusDisciplina.ATIVA : dto.getStatus());
+        disciplina.setPrerequisitoIds(dto.getPrerequisitoIds() == null
+                ? new ArrayList<>()
+                : normalizarPrerequisitos(dto, null));
         disciplina = disciplinaRepository.save(disciplina);
         return toDTO(disciplina);
     }
@@ -165,6 +229,9 @@ public class DisciplinaService {
         if (dto.getStatus() != null) {
             disciplina.setStatus(dto.getStatus());
         }
+        if (dto.getPrerequisitoIds() != null) {
+            disciplina.setPrerequisitoIds(normalizarPrerequisitos(dto, disciplina.getId()));
+        }
         disciplina = disciplinaRepository.save(disciplina);
         return toDTO(disciplina);
     }
@@ -191,6 +258,12 @@ public class DisciplinaService {
         dto.setPeriodoId(disciplina.getPeriodoId());
         dto.setObrigatoria(disciplina.getObrigatoria());
         dto.setStatus(disciplina.getStatus());
+
+        List<String> prerequisitoIds = disciplina.getPrerequisitoIds() == null
+                ? List.of()
+                : disciplina.getPrerequisitoIds();
+        dto.setPrerequisitoIds(new ArrayList<>(prerequisitoIds));
+        dto.setPrerequisitos(prerequisitosDe(prerequisitoIds));
 
         long matriculados = matriculaRepository.countByDisciplinaIdAndStatus(disciplina.getId(),
                 StatusMatricula.CONFIRMADA);

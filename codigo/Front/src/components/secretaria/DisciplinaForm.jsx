@@ -7,7 +7,15 @@ import { extrairMensagemErro } from "../../utils/helpers";
 import { validarCamposObrigatorios, validarNumero } from "../../utils/validationUtils";
 
 /** Formulário de disciplina (curso, professor, período e tipo). */
-export default function DisciplinaForm({ disciplina, cursos = [], professores = [], periodos = [], onSalvar, onCancelar }) {
+export default function DisciplinaForm({
+  disciplina,
+  cursos = [],
+  professores = [],
+  periodos = [],
+  disciplinas = [],
+  onSalvar,
+  onCancelar,
+}) {
   const editando = Boolean(disciplina?.id);
   const [campos, setCampos] = useState({
     nome: disciplina?.nome || "",
@@ -18,6 +26,7 @@ export default function DisciplinaForm({ disciplina, cursos = [], professores = 
     professorId: disciplina?.professorId || "",
     periodoId: disciplina?.periodoId || "",
     obrigatoria: disciplina?.obrigatoria ?? true,
+    prerequisitoIds: disciplina?.prerequisitoIds ?? [],
   });
   const [erros, setErros] = useState({});
   const [erro, setErro] = useState(null);
@@ -29,6 +38,18 @@ export default function DisciplinaForm({ disciplina, cursos = [], professores = 
     setErros((atuais) => ({ ...atuais, [name]: null }));
     setErro(null);
   };
+
+  const alternarPrerequisito = (id) => {
+    setCampos((atuais) => ({
+      ...atuais,
+      prerequisitoIds: atuais.prerequisitoIds.includes(id)
+        ? atuais.prerequisitoIds.filter((atual) => atual !== id)
+        : [...atuais.prerequisitoIds, id],
+    }));
+    setErro(null);
+  };
+
+  const candidatosPrerequisito = disciplinas.filter((item) => item.id !== disciplina?.id);
 
   const enviar = async (evento) => {
     evento.preventDefault();
@@ -113,6 +134,31 @@ export default function DisciplinaForm({ disciplina, cursos = [], professores = 
         <input type="checkbox" name="obrigatoria" checked={campos.obrigatoria} onChange={alterar} />
         <span>Disciplina obrigatória do curso</span>
       </label>
+
+      <div className="campo">
+        <span className="campo-label">Matérias obrigatórias para esta disciplina</span>
+        <span className="campo-mensagem">
+          O aluno só pode se matricular depois de cursar as disciplinas marcadas.
+        </span>
+        <div className="checklist">
+          {candidatosPrerequisito.length === 0 && (
+            <span className="campo-mensagem">Nenhuma outra disciplina cadastrada.</span>
+          )}
+          {candidatosPrerequisito.map((item) => (
+            <label key={item.id} className="checkbox">
+              <input
+                type="checkbox"
+                checked={campos.prerequisitoIds.includes(item.id)}
+                onChange={() => alternarPrerequisito(item.id)}
+              />
+              <span>
+                {item.codigo ? `${item.codigo} · ` : ""}
+                {item.nome}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
 
       <div className="form-acoes">
         <Button variant="ghost" onClick={onCancelar} type="button">Cancelar</Button>

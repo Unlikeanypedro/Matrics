@@ -2,6 +2,9 @@ package com.matriculas.model.dto;
 
 import com.matriculas.model.types.StatusDisciplina;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class DisciplinaDTO {
 
     private String id;
@@ -18,6 +21,8 @@ public class DisciplinaDTO {
     private StatusDisciplina status;
     private Long matriculados;
     private Long vagasDisponiveis;
+    private List<String> prerequisitoIds = new ArrayList<>();
+    private List<PrerequisitoDTO> prerequisitos = new ArrayList<>();
 
     public DisciplinaDTO() {
     }
@@ -132,5 +137,21 @@ public class DisciplinaDTO {
 
     public void setVagasDisponiveis(Long vagasDisponiveis) {
         this.vagasDisponiveis = vagasDisponiveis;
+    }
+
+    public List<String> getPrerequisitoIds() {
+        return prerequisitoIds;
+    }
+
+    public void setPrerequisitoIds(List<String> prerequisitoIds) {
+        this.prerequisitoIds = prerequisitoIds;
+    }
+
+    public List<PrerequisitoDTO> getPrerequisitos() {
+        return prerequisitos;
+    }
+
+    public void setPrerequisitos(List<PrerequisitoDTO> prerequisitos) {
+        this.prerequisitos = prerequisitos;
     }
 }

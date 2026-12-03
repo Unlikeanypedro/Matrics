@@ -12,7 +12,10 @@ export default function DisciplinaCard({
   tipo,
 }) {
   const lotada = disciplina.vagasDisponiveis <= 0;
-  const bloqueada = jaMatriculada || desabilitada || lotada;
+  const prerequisitos = disciplina.prerequisitos ?? [];
+  const prerequisitosPendentes = prerequisitos.filter((prerequisito) => !prerequisito.cumprido);
+  const bloqueada =
+    jaMatriculada || desabilitada || lotada || prerequisitosPendentes.length > 0;
 
   const alternar = () => {
     if (bloqueada) return;
@@ -62,6 +65,24 @@ export default function DisciplinaCard({
 
       {tipo && <span className="disciplina-tipo">{LABEL_TIPO_MATRICULA[tipo] || tipo}</span>}
 
+      {prerequisitos.length > 0 && (
+        <div className="disciplina-prerequisitos">
+          <span className="prerequisitos-titulo">Matérias obrigatórias</span>
+          <ul>
+            {prerequisitos.map((prerequisito) => (
+              <li
+                key={prerequisito.id}
+                className={cn(prerequisito.cumprido ? "cumprido" : "pendente")}
+              >
+                <span aria-hidden="true">{prerequisito.cumprido ? "✓" : "✗"}</span>
+                {prerequisito.codigo ? `${prerequisito.codigo} · ` : ""}
+                {prerequisito.nome}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="disciplina-card-acoes">
         {jaMatriculada ? (
           <span className="selo-matriculada">✓ Já matriculado</span>
@@ -73,7 +94,13 @@ export default function DisciplinaCard({
               onChange={alternar}
               disabled={bloqueada}
             />
-            <span>{lotada ? "Turma lotada" : "Selecionar"}</span>
+            <span>
+              {lotada
+                ? "Turma lotada"
+                : prerequisitosPendentes.length > 0
+                  ? "Pré-requisito pendente"
+                  : "Selecionar"}
+            </span>
           </label>
         )}
       </div>

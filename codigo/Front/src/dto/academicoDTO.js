@@ -29,6 +29,14 @@ export function normalizarDisciplina(disciplina) {
         : Math.max(vagas - matriculados, 0),
     obrigatoria: disciplina.obrigatoria === true,
     status: String(disciplina.status ?? "").toUpperCase(),
+    prerequisitoIds: (disciplina.prerequisitoIds ?? []).filter(Boolean),
+    prerequisitos: (disciplina.prerequisitos ?? []).map((prerequisito) => ({
+      ...prerequisito,
+      id: prerequisito.id ?? prerequisito._id ?? null,
+      codigo: prerequisito.codigo ?? "",
+      nome: prerequisito.nome ?? "",
+      cumprido: prerequisito.cumprido === true,
+    })),
   };
 }
 
@@ -48,6 +56,7 @@ export function montarDisciplinaRequest({
   professorId,
   periodoId,
   obrigatoria,
+  prerequisitoIds,
 }) {
   return {
     nome: String(nome ?? "").trim(),
@@ -58,5 +67,6 @@ export function montarDisciplinaRequest({
     professorId: professorId || null,
     periodoId: periodoId || null,
     obrigatoria: Boolean(obrigatoria),
+    prerequisitoIds: (prerequisitoIds ?? []).filter(Boolean),
   };
 }

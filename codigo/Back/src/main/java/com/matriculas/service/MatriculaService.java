@@ -4,6 +4,7 @@ import com.matriculas.exception.RecursoNaoEncontradoException;
 import com.matriculas.exception.RegraNegocioException;
 import com.matriculas.exception.RequisicaoInvalidaException;
 import com.matriculas.model.dto.MatriculaDTO;
+import com.matriculas.model.dto.PrerequisitoDTO;
 import com.matriculas.model.entity.Aluno;
 import com.matriculas.model.entity.Disciplina;
 import com.matriculas.model.entity.Matricula;
@@ -32,17 +33,20 @@ public class MatriculaService {
     private final AlunoRepository alunoRepository;
     private final DisciplinaRepository disciplinaRepository;
     private final PeriodoMatriculaRepository periodoRepository;
+    private final DisciplinaService disciplinaService;
     private final NotificacaoService notificacaoService;
 
     public MatriculaService(MatriculaRepository matriculaRepository,
                             AlunoRepository alunoRepository,
                             DisciplinaRepository disciplinaRepository,
                             PeriodoMatriculaRepository periodoRepository,
+                            DisciplinaService disciplinaService,
                             NotificacaoService notificacaoService) {
         this.matriculaRepository = matriculaRepository;
         this.alunoRepository = alunoRepository;
         this.disciplinaRepository = disciplinaRepository;
         this.periodoRepository = periodoRepository;
+        this.disciplinaService = disciplinaService;
         this.notificacaoService = notificacaoService;
     }
 
@@ -87,6 +91,16 @@ public class MatriculaService {
                 .anyMatch(m -> m.getStatus() != StatusMatricula.CANCELADA);
         if (duplicada) {
             throw new RegraNegocioException("O aluno já está matriculado nesta disciplina no período");
+        }
+
+        List<PrerequisitoDTO> prerequisitos = disciplinaService.avaliarPrerequisitos(disciplina, aluno.getId(), periodoId);
+        List<String> pendentes = prerequisitos.stream()
+                .filter(p -> !Boolean.TRUE.equals(p.getCumprido()))
+                .map(p -> p.getCodigo() == null ? p.getNome() : p.getCodigo() + " - " + p.getNome())
+                .toList();
+        if (!pendentes.isEmpty()) {
+            throw new RegraNegocioException("O aluno não possui as disciplinas obrigatórias exigidas: "
+                    + String.join(", ", pendentes));
         }
 
         TipoMatricula tipo = dto.getTipo();

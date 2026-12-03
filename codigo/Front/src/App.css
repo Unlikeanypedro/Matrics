@@ -690,6 +690,60 @@
   color: var(--success);
 }
 
+.disciplina-prerequisitos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 0.55rem;
+}
+
+.prerequisitos-titulo {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-light);
+}
+
+.disciplina-prerequisitos ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.disciplina-prerequisitos li {
+  display: flex;
+  gap: 0.35rem;
+  color: var(--text-muted);
+}
+
+.disciplina-prerequisitos li.cumprido {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.disciplina-prerequisitos li.pendente {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 180px;
+  margin-top: 0.35rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-y: auto;
+}
+
 .disciplina-card-professor .disciplina-card-acoes .btn {
   width: 100%;
 }
