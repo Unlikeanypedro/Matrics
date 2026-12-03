@@ -1187,6 +1187,7 @@
 }
 
 .auth-conteudo {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1197,6 +1198,12 @@
     radial-gradient(circle at 100% 0%, rgba(78, 94, 255, 0.16), transparent 45%),
     radial-gradient(circle at 0% 100%, rgba(120, 92, 255, 0.1), transparent 45%),
     var(--bg);
+  overflow: hidden;
+}
+
+.auth-fundo-fibras {
+  /* Fundo animado atrás de tudo, sem interferir nos cliques */
+  opacity: 0.85;
 }
 
 .auth-card {
@@ -1206,6 +1213,35 @@
   border: 1px solid var(--border);
   border-radius: 3px;
   padding: 2.25rem;
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Card com vidro (login com fundo animado ghost fibers) */
+.auth-card-vidro {
+  background: rgba(12, 18, 40, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.85);
+}
+
+.auth-card-vidro .auth-voltar {
+  color: var(--brand-soft);
+}
+
+.auth-card-vidro .auth-voltar:hover {
+  color: var(--brand);
+}
+
+.auth-card-vidro .auth-card-topo h2 {
+  color: #fff;
+}
+
+.auth-card-vidro .auth-card-topo p {
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .auth-card-topo {

@@ -1,9 +1,24 @@
 import { Link } from "react-router-dom";
+import GhostFibers from "../auth/GhostFibers";
 
-/** Layout das telas públicas (login, cadastro e recuperação). */
-export default function AuthLayout({ children, titulo, subtitulo }) {
+/**
+ * Layout das telas públicas (login, cadastro e recuperação).
+ *
+ * Propriedade `comFundoAnimado`: quando true (login), renderiza o fundo
+ * animado "ghost fibers" atrás do conteúdo. Não altera nenhuma funcionalidade.
+ */
+export default function AuthLayout({
+  children,
+  titulo,
+  subtitulo,
+  comFundoAnimado = false,
+}) {
   return (
     <div className="auth-page">
+      {comFundoAnimado && (
+        <GhostFibers secondaryColor="10b981" glowColor="10b981" className="auth-fundo-fibras" />
+      )}
+
       <aside className="auth-marca">
         <div className="auth-marca-conteudo">
           <img src="/matrics-logo.svg" alt="Matrics" className="auth-logo" />
@@ -22,7 +37,7 @@ export default function AuthLayout({ children, titulo, subtitulo }) {
       </aside>
 
       <main className="auth-conteudo">
-        <div className="auth-card">
+        <div className={`auth-card ${comFundoAnimado ? "auth-card-vidro" : ""}`}>
           <div className="auth-card-topo">
             <Link to="/login" className="auth-voltar">
               ← Voltar ao login

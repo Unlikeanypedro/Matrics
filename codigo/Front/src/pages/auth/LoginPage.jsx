@@ -13,7 +13,11 @@ export default function LoginPage() {
   if (autenticado) return <Navigate to={ROTAS_POR_TIPO[tipo] || "/"} replace />;
 
   return (
-    <AuthLayout titulo="Entrar na sua conta" subtitulo="Use o e-mail institucional e sua senha.">
+    <AuthLayout
+      titulo="Entrar na sua conta"
+      subtitulo="Use o e-mail institucional e sua senha."
+      comFundoAnimado
+    >
       <LoginForm />
     </AuthLayout>
   );
