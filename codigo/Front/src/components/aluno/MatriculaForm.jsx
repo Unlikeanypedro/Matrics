@@ -1,8 +1,14 @@
 import { useMemo, useState } from "react";
-import { LIMITES_MATRICULA, TIPOS_MATRICULA } from "../../utils/constants";
+import {
+  LABEL_STATUS_DISCIPLINA,
+  LIMITES_MATRICULA,
+  TIPOS_MATRICULA,
+} from "../../utils/constants";
+import { formatarCreditos } from "../../utils/formatUtils";
 import DisciplinaList from "./DisciplinaList";
 import Button from "../shared/Button";
 import Alert from "../shared/Alert";
+import Modal from "../shared/Modal";
 
 /**
  * Monta a seleção de disciplinas (até 4 obrigatórias + 2 optativas)
@@ -11,6 +17,7 @@ import Alert from "../shared/Alert";
 export default function MatriculaForm({ disciplinas = [], matriculas = [], onConfirmar, enviando = false }) {
   const [selecionadas, setSelecionadas] = useState([]);
   const [erro, setErro] = useState(null);
+  const [detalhe, setDetalhe] = useState(null);
 
   const obrigatorias = useMemo(() => disciplinas.filter((d) => d.obrigatoria), [disciplinas]);
   const optativas = useMemo(() => disciplinas.filter((d) => !d.obrigatoria), [disciplinas]);
@@ -122,6 +129,7 @@ export default function MatriculaForm({ disciplinas = [], matriculas = [], onCon
           selecionadas={selecionadas}
           matriculadas={idsMatriculadas}
           onToggle={alternar}
+          onDetalhes={setDetalhe}
           tipo={TIPOS_MATRICULA.OBRIGATORIA}
           limiteAtingido={obrigatoriasSelecionadas.length >= restanteObrigatorias}
         />
@@ -140,6 +148,7 @@ export default function MatriculaForm({ disciplinas = [], matriculas = [], onCon
           selecionadas={selecionadas}
           matriculadas={idsMatriculadas}
           onToggle={alternar}
+          onDetalhes={setDetalhe}
           tipo={TIPOS_MATRICULA.OPTATIVA}
           limiteAtingido={optativasSelecionadas.length >= restanteOptativas}
         />
@@ -155,6 +164,64 @@ export default function MatriculaForm({ disciplinas = [], matriculas = [], onCon
           Confirmar matrícula
         </Button>
       </div>
+
+      <Modal
+        aberto={Boolean(detalhe)}
+        titulo={detalhe?.nome || "Disciplina"}
+        subtitulo={detalhe ? detalhe.codigo : undefined}
+        onFechar={() => setDetalhe(null)}
+      >
+        {detalhe && (
+          <div className="detalhe-matricula">
+            <dl className="dados-lista">
+              <div>
+                <dt>Professor</dt>
+                <dd>{detalhe.professorNome || "A definir"}</dd>
+              </div>
+              <div>
+                <dt>Créditos</dt>
+                <dd>{formatarCreditos(detalhe.creditos)}</dd>
+              </div>
+              <div>
+                <dt>Tipo</dt>
+                <dd>{detalhe.obrigatoria ? "Obrigatória" : "Optativa"}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{LABEL_STATUS_DISCIPLINA[detalhe.status] || detalhe.status || "—"}</dd>
+              </div>
+              <div>
+                <dt>Vagas</dt>
+                <dd>
+                  {detalhe.matriculados ?? 0}/{detalhe.vagas ?? 0}
+                </dd>
+              </div>
+              <div>
+                <dt>Vagas disponíveis</dt>
+                <dd>{detalhe.vagasDisponiveis ?? 0}</dd>
+              </div>
+            </dl>
+
+            <h3 className="secao-titulo">Matérias obrigatórias</h3>
+            {(detalhe.prerequisitos ?? []).length === 0 ? (
+              <p className="texto-suave">Esta disciplina não exige matérias obrigatórias.</p>
+            ) : (
+              <ul className="lista-prerequisitos">
+                {detalhe.prerequisitos.map((prerequisito) => (
+                  <li
+                    key={prerequisito.id}
+                    className={prerequisito.cumprido ? "cumprido" : "pendente"}
+                  >
+                    <span aria-hidden="true">{prerequisito.cumprido ? "✓" : "✗"}</span>
+                    {prerequisito.codigo ? `${prerequisito.codigo} · ` : ""}
+                    {prerequisito.nome}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

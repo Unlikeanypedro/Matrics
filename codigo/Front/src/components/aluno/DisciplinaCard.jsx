@@ -7,6 +7,7 @@ export default function DisciplinaCard({
   disciplina,
   selecionada = false,
   onToggle,
+  onDetalhes,
   jaMatriculada = false,
   desabilitada = false,
   tipo,
@@ -22,13 +23,21 @@ export default function DisciplinaCard({
     onToggle?.(disciplina);
   };
 
+  const abrirDetalhes = () => onDetalhes?.(disciplina);
+
   return (
     <article
       className={cn(
         "disciplina-card",
+        "disciplina-card-clicavel",
         selecionada && "selecionada",
         bloqueada && "bloqueada",
       )}
+      onClick={abrirDetalhes}
+      onKeyDown={(evento) => {
+        if (evento.key === "Enter") abrirDetalhes();
+      }}
+      tabIndex={0}
     >
       <div className="disciplina-card-topo">
         <span className="disciplina-codigo">{disciplina.codigo || "—"}</span>
@@ -84,10 +93,16 @@ export default function DisciplinaCard({
       )}
 
       <div className="disciplina-card-acoes">
+        <button type="button" className="link" onClick={(evento) => { evento.stopPropagation(); abrirDetalhes(); }}>
+          Ver detalhes
+        </button>
         {jaMatriculada ? (
           <span className="selo-matriculada">✓ Já matriculado</span>
         ) : (
-          <label className={cn("checkbox", bloqueada && "desabilitado")}>
+          <label
+            className={cn("checkbox", bloqueada && "desabilitado")}
+            onClick={(evento) => evento.stopPropagation()}
+          >
             <input
               type="checkbox"
               checked={selecionada}

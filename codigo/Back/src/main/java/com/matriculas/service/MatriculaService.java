@@ -213,6 +213,8 @@ public class MatriculaService {
             disciplinaRepository.findById(matricula.getDisciplinaId()).ifPresent(disciplina -> {
                 dto.setDisciplinaNome(disciplina.getNome());
                 dto.setDisciplinaCodigo(disciplina.getCodigo());
+                dto.setPrerequisitos(disciplinaService.avaliarPrerequisitos(disciplina,
+                        matricula.getAlunoId(), matricula.getPeriodoId()));
             });
         }
         return dto;

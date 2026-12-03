@@ -17,6 +17,13 @@ export function normalizarMatricula(matricula) {
     nota: matricula.nota ?? null,
     periodoId: matricula.periodoId ?? "",
     dataMatricula: matricula.dataMatricula ?? null,
+    prerequisitos: (matricula.prerequisitos ?? []).map((prerequisito) => ({
+      ...prerequisito,
+      id: prerequisito.id ?? prerequisito._id ?? null,
+      codigo: prerequisito.codigo ?? "",
+      nome: prerequisito.nome ?? "",
+      cumprido: prerequisito.cumprido === true,
+    })),
   };
 }
 

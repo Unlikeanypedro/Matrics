@@ -5,6 +5,8 @@ import com.matriculas.model.types.StatusMatricula;
 import com.matriculas.model.types.TipoMatricula;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MatriculaDTO {
 
@@ -20,6 +22,7 @@ public class MatriculaDTO {
     private StatusMatricula status;
     private Double nota;
     private String periodoId;
+    private List<PrerequisitoDTO> prerequisitos = new ArrayList<>();
 
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Instant dataMatricula;
@@ -121,6 +124,14 @@ public class MatriculaDTO {
 
     public void setPeriodoId(String periodoId) {
         this.periodoId = periodoId;
+    }
+
+    public List<PrerequisitoDTO> getPrerequisitos() {
+        return prerequisitos;
+    }
+
+    public void setPrerequisitos(List<PrerequisitoDTO> prerequisitos) {
+        this.prerequisitos = prerequisitos;
     }
 
     public Instant getDataMatricula() {

@@ -9,11 +9,30 @@ import { cn } from "../../utils/helpers";
 import Button from "../shared/Button";
 
 /** Cartão de uma matrícula do aluno, com opção de cancelamento. */
-export default function MatriculaCard({ matricula, onCancelar, cancelando = false, periodoNome }) {
+export default function MatriculaCard({
+  matricula,
+  onCancelar,
+  onDetalhes,
+  cancelando = false,
+  periodoNome,
+}) {
   const cancelada = matricula.status === "CANCELADA";
 
+  const abrirDetalhes = () => onDetalhes?.(matricula);
+
   return (
-    <article className={cn("matricula-card", cancelada && "matricula-cancelada")}>
+    <article
+      className={cn("matricula-card", "matricula-card-clicavel", cancelada && "matricula-cancelada")}
+      onClick={abrirDetalhes}
+      onKeyDown={(evento) => {
+        if (evento.key === "Enter" || evento.key === " ") {
+          evento.preventDefault();
+          abrirDetalhes();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+    >
       <div className="matricula-card-topo">
         <span className="disciplina-codigo">{matricula.disciplinaCodigo || "—"}</span>
         <span className={cn("badge", `badge-${TOM_STATUS[matricula.status] || "info"}`)}>
@@ -48,7 +67,10 @@ export default function MatriculaCard({ matricula, onCancelar, cancelando = fals
         )}
       </dl>
 
-      <div className="matricula-card-acoes">
+      <div className="matricula-card-acoes" onClick={(evento) => evento.stopPropagation()}>
+        <Button variant="ghost" size="sm" onClick={abrirDetalhes}>
+          Ver detalhes
+        </Button>
         <Button
           variant="danger"
           size="sm"

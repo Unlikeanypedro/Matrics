@@ -6,6 +6,7 @@ export default function DisciplinaList({
   selecionadas = [],
   matriculadas = [],
   onToggle,
+  onDetalhes,
   limiteAtingido = false,
   tipo,
 }) {
@@ -33,6 +34,7 @@ export default function DisciplinaList({
             jaMatriculada={jaMatriculada}
             desabilitada={limiteAtingido && !idsSelecionadas.has(disciplina.id)}
             onToggle={onToggle}
+            onDetalhes={onDetalhes}
           />
         );
       })}

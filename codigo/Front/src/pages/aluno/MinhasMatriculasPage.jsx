@@ -6,7 +6,16 @@ import { listarPeriodos } from "../../services/periodoService";
 import MatriculaCard from "../../components/aluno/MatriculaCard";
 import LoadingSpinner from "../../components/shared/LoadingSpinner";
 import Alert from "../../components/shared/Alert";
+import Modal from "../../components/shared/Modal";
 import { extrairMensagemErro } from "../../utils/helpers";
+import { cn } from "../../utils/helpers";
+import { formatarNota } from "../../utils/formatUtils";
+import { formatarDataHora } from "../../utils/dateUtils";
+import {
+  LABEL_STATUS_MATRICULA,
+  LABEL_TIPO_MATRICULA,
+  TOM_STATUS,
+} from "../../utils/constants";
 
 /** Lista todas as matrículas do aluno com opção de cancelamento. */
 export default function MinhasMatriculasPage() {
@@ -17,6 +26,7 @@ export default function MinhasMatriculasPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
   const [cancelando, setCancelando] = useState(null);
+  const [detalhe, setDetalhe] = useState(null);
 
   const alunoId = usuario?.alunoId;
 
@@ -100,6 +110,7 @@ export default function MinhasMatriculasPage() {
                   matricula={m}
                   periodoNome={nomePeriodo(m.periodoId)}
                   onCancelar={cancelar}
+                  onDetalhes={setDetalhe}
                   cancelando={cancelando === m.id}
                 />
               ))}
@@ -116,6 +127,7 @@ export default function MinhasMatriculasPage() {
                     matricula={m}
                     periodoNome={nomePeriodo(m.periodoId)}
                     onCancelar={cancelar}
+                    onDetalhes={setDetalhe}
                   />
                 ))}
               </div>
@@ -123,6 +135,78 @@ export default function MinhasMatriculasPage() {
           )}
         </>
       )}
+
+      <Modal
+        aberto={Boolean(detalhe)}
+        titulo={detalhe?.disciplinaNome || "Matrícula"}
+        subtitulo={
+          detalhe
+            ? `${detalhe.disciplinaCodigo || "—"} · ${nomePeriodo(detalhe.periodoId)}`
+            : undefined
+        }
+        onFechar={() => setDetalhe(null)}
+      >
+        {detalhe && (
+          <div className="detalhe-matricula">
+            <dl className="dados-lista">
+              <div>
+                <dt>Aluno</dt>
+                <dd>{detalhe.alunoNome || "—"}</dd>
+              </div>
+              <div>
+                <dt>Matrícula</dt>
+                <dd>{detalhe.alunoMatricula || "—"}</dd>
+              </div>
+              <div>
+                <dt>Tipo</dt>
+                <dd>{LABEL_TIPO_MATRICULA[detalhe.tipo] || detalhe.tipo || "—"}</dd>
+              </div>
+              <div>
+                <dt>Opção</dt>
+                <dd>{detalhe.opcao}ª</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>
+                  <span className={cn("badge", `badge-${TOM_STATUS[detalhe.status] || "info"}`)}>
+                    {LABEL_STATUS_MATRICULA[detalhe.status] || detalhe.status}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Nota</dt>
+                <dd>{formatarNota(detalhe.nota)}</dd>
+              </div>
+              <div>
+                <dt>Data da matrícula</dt>
+                <dd>{formatarDataHora(detalhe.dataMatricula)}</dd>
+              </div>
+              <div>
+                <dt>Período</dt>
+                <dd>{nomePeriodo(detalhe.periodoId)}</dd>
+              </div>
+            </dl>
+
+            <h3 className="secao-titulo">Matérias obrigatórias</h3>
+            {detalhe.prerequisitos.length === 0 ? (
+              <p className="texto-suave">Esta disciplina não exige matérias obrigatórias.</p>
+            ) : (
+              <ul className="lista-prerequisitos">
+                {detalhe.prerequisitos.map((prerequisito) => (
+                  <li
+                    key={prerequisito.id}
+                    className={cn(prerequisito.cumprido ? "cumprido" : "pendente")}
+                  >
+                    <span aria-hidden="true">{prerequisito.cumprido ? "✓" : "✗"}</span>
+                    {prerequisito.codigo ? `${prerequisito.codigo} · ` : ""}
+                    {prerequisito.nome}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

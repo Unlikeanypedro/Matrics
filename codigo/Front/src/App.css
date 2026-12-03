@@ -861,6 +861,50 @@
   margin-top: auto;
   padding-top: 0.65rem;
   border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.matricula-card-clicavel,
+.disciplina-card-clicavel {
+  cursor: pointer;
+}
+
+.matricula-card-clicavel:focus-visible,
+.disciplina-card-clicavel:focus-visible {
+  outline: 1px solid var(--brand-soft);
+  outline-offset: 2px;
+}
+
+.detalhe-matricula {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.lista-prerequisitos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+}
+
+.lista-prerequisitos li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--text-muted);
+}
+
+.lista-prerequisitos li.cumprido {
+  color: var(--success);
+}
+
+.lista-prerequisitos li.pendente {
+  color: var(--danger);
 }
 
 .resultado-matricula {
